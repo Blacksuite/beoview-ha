@@ -221,7 +221,10 @@ class WebRTCCamera extends VideoRTC {
         card.insertAdjacentHTML('beforebegin', `
             <style>
                 .card { background: #0c0c0e; font-family: 'Quicksand', ui-rounded, -apple-system, sans-serif; }
-                .player { aspect-ratio: 4 / 3; height: auto; }
+                /* Safari: a mouse drag on the frame starts a selection/image drag that pushed the video past its box,
+                   over the reply chips. clip (unlike hidden) can't be scrolled by that drag; no selection, no drag image. */
+                .player { aspect-ratio: 4 / 3; height: auto; overflow: hidden; overflow: clip; -webkit-user-select: none; user-select: none; }
+                .player video { -webkit-user-drag: none; }
                 .player video { width: 100%; height: 100%; object-fit: cover; }
                 .pill {
                     position: absolute; top: 12px; left: 12px;

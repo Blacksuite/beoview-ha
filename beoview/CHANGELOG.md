@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- Card: in Safari, dragging on the video frame no longer pushes the picture down over the quick replies.
+
 ## 0.5.0
 
 First public release.
