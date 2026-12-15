@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Log why a call ended when it ends outside Home Assistant: `call stopped by the intercom during <state>` or `call ended: cloud connection lost during <state>`. Short rings no longer go idle without a reason.
+
 ## 0.5.1
 
 - Card: in Safari, dragging on the video frame no longer pushes the picture down over the quick replies.

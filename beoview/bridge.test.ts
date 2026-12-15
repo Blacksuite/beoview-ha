@@ -80,6 +80,17 @@ test("call flow: ring auto-views, unlock needs no pick-up, answer turns on audio
   onMessage(ring); expect(answer()).toBe("talk queued until video is up"); // pick up before video arrives
   onMessage(Buffer.concat([Buffer.from([34]), id])); expect(callState()).toBe("talking");
   hangup();
+  onMessage(ring); onMessage(Buffer.concat([Buffer.from([34]), id]));
+  const logged: string[] = []; const orig = console.log; console.log = (...a: unknown[]) => { logged.push(a.join(" ")); };
+  try {
+    onMessage(Buffer.concat([Buffer.from([43]), Buffer.alloc(16, 0xee)])); // another call's stop: ignored
+    expect(callState()).toBe("viewing");
+    onMessage(Buffer.concat([Buffer.from([43]), id, Buffer.from([2]), Buffer.alloc(100, 0xff)]));
+  } finally { console.log = orig; }
+  expect(callState()).toBe("idle"); // the intercom ending the call resets us, and says so in the log
+  const line = logged.find((l) => l.includes("call stopped by the intercom during viewing (extra 02ff"));
+  expect(line).toBeDefined(); expect(line!.match(/extra ([0-9a-f]+)/)![1].length).toBe(64); // capped at 32 bytes
+  expect(logged.filter((l) => l.includes("call stopped")).length).toBe(1);
 });
 
 test("MJPEG and PCM streams stay connected beyond the former 10 s idle timeout", async () => {

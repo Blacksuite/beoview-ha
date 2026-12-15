@@ -32,6 +32,8 @@ Start with the add-on's **Log** tab. Most problems name themselves there.
 | `cloud error: connect timeout`, then `cloud connected` | A short network hiccup | Nothing; it reconnects by itself |
 | `CALL_FAILED: spy_disabled` right after `DOORBELL` | Another client took the ring first | Make sure only **one** copy of this add-on (or similar bridge) runs for your module. The phone app is fine |
 | `unlock: no call to unlock from` | Unlock outside a ring | The Beoview cloud only opens the door during a ring or call |
+| `call stopped by the intercom during <state>` | The intercom or cloud ended the call outside Home Assistant (for example the indoor monitor or the phone app took it). The `extra` bytes, if any, are kept for diagnosis | Nothing, if someone answered elsewhere. If it happens on every ring within seconds and nobody answered, check that only one bridge runs for your module |
+| `call ended: cloud connection lost during <state>` | The Beoview cloud connection dropped mid-call | Nothing if it reconnects (`cloud connected, waiting for rings`) right after; if it repeats, check the network |
 | `view timed out unanswered` | Video stops 60 s after a ring nobody answered | By design, so the door camera never stays on |
 
 ## Quick replies

@@ -347,7 +347,10 @@ export function onMessage(p: Buffer) {
       if (pendingTalk) { pendingTalk = false; talk(); log("audio enabled"); }
       return;
     case C.CALL_FAILED: log("CALL_FAILED:", str(p, 17)); setState("idle"); return;
-    case C.CALL_STOPPED: if (callId?.equals(p.subarray(1, 17))) setState("idle"); return;
+    case C.CALL_STOPPED:
+      // the unit ended the call outside HA; what triggers it is not yet known, so the first extra bytes (capped) are logged for diagnosis
+      if (callId?.equals(p.subarray(1, 17))) { log("call stopped by the intercom during", state, p.length > 17 ? `(extra ${p.subarray(17, 49).toString("hex")})` : ""); setState("idle"); }
+      return;
     case C.VIDEO_OUT: {
       send(Buffer.from([C.VIDEO_ACK, 1, 0, 0, 0]));
       stats.frames++; assemble(p.subarray(1));
@@ -366,7 +369,7 @@ export function onMessage(p: Buffer) {
 function session(): Promise<void> {
   return new Promise((resolve) => {
     let settled = false;
-    const done = () => { if (settled) return; settled = true; ws = null; if (cloudUp) { cloudUp = false; pub("beoview/cloud", "OFF", true); } if (state !== "idle") setState("idle"); resolve(); };
+    const done = () => { if (settled) return; settled = true; ws = null; if (cloudUp) { cloudUp = false; pub("beoview/cloud", "OFF", true); } if (state !== "idle") { log("call ended: cloud connection lost during", state); setState("idle"); } resolve(); };
     const req = https.request({
       host: "client.api.beoview.com", port: 443, path: "/api/client/beoview-gateway-v2/conn", method: "GET",
       rejectUnauthorized: false, // the chain is a private CA Bun can't build; we pin the leaf below instead
