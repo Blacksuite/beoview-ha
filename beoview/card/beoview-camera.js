@@ -471,27 +471,31 @@ class WebRTCCamera extends VideoRTC {
             this.cloudWebRTC = true;
         }) : Promise.resolve();
 
-        cloudConfig.then(() => this.hass.callWS({
-            type: 'auth/sign_path', path: '/api/webrtc/ws'
-        })).then(data => {
-            if (this.config.poster && !this.config.poster_remote) {
-                this.video.poster = this.hass.hassUrl(data.path) + '&poster=' + encodeURIComponent(this.config.poster);
-            }
+        // Home Assistant signs the query string too, so build every parameter first and use the signed URL
+        // unchanged: anything appended afterwards gets a 403 (WebRTC Camera 3.7+ checks through HA's auth).
+        const sign = params => this.hass.callWS({
+            type: 'auth/sign_path', path: '/api/webrtc/ws?' + params.join('&')
+        }).then(data => this.hass.hassUrl(data.path));
 
-            this.wsURL = 'ws' + this.hass.hassUrl(data.path).substring(4);
+        const params = [];
+        if (this.config.entity) params.push('entity=' + encodeURIComponent(this.config.entity));
+        else if (this.config.url) params.push('url=' + encodeURIComponent(this.config.url));
+        if (params.length && this.config.server) params.push('server=' + encodeURIComponent(this.config.server));
 
-            if (this.config.entity) {
-                this.wsURL += '&entity=' + this.config.entity;
-            } else if (this.config.url) {
-                this.wsURL += '&url=' + encodeURIComponent(this.config.url);
-            } else {
+        const withPoster = this.config.poster && !this.config.poster_remote;
+
+        cloudConfig.then(() => Promise.all([
+            withPoster ? sign(['poster=' + encodeURIComponent(this.config.poster)]) : null,
+            params.length ? sign(params) : null,
+        ])).then(([posterURL, wsURL]) => {
+            if (posterURL) this.video.poster = posterURL;
+
+            if (!wsURL) {
                 this.setStatus('IMG');
                 return;
             }
 
-            if (this.config.server) {
-                this.wsURL += '&server=' + encodeURIComponent(this.config.server);
-            }
+            this.wsURL = 'ws' + wsURL.substring(4);
 
             if (super.onconnect()) {
                 this.setStatus('Loading...');
