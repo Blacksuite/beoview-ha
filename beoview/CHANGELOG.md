@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Card: video works again with WebRTC Camera 3.7 and later. The card now signs the whole stream URL, so Home Assistant no longer refuses it with a 403 and the card no longer hangs on "Loading…" (#1).
+
 ## 0.5.2
 
 - Log why a call ended when it ends outside Home Assistant: `call stopped by the intercom during <state>` or `call ended: cloud connection lost during <state>`. Short rings no longer go idle without a reason.
